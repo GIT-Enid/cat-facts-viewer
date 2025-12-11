@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Saved Cat Facts 🐱</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #ffd89b, #19547b);
+            min-height: 100vh;
+        }
+        .hero {
+            margin-top: 50px;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+        .card-hover:hover {
+            transform: scale(1.03);
+            transition: transform 0.2s;
+        }
+        .btn-group-custom .btn {
+            min-width: 150px;
+        }
+    </style>
+</head>
+<body class="text-center">
+
+<div class="container hero">
+    <h1 class="display-4 fw-bold">📚 Your Saved Cat Facts</h1>
+    <p class="lead">Here are all your favorite cat facts! Keep them or explore new ones!</p>
+</div>
+
+<div class="container mb-4 d-flex justify-content-center gap-2 flex-wrap btn-group-custom">
+    <a href="/" class="btn btn-primary btn-lg">⬅ Back to Random Facts</a>
+    <a href="{% url 'export-csv' %}" class="btn btn-primary btn-lg">📄 Export CSV</a>
+    <a href="{% url 'export-excel' %}" class="btn btn-success btn-lg">📊 Export Excel</a>
+</div>
+
+{% include "catapp/toast.html" %}
+
+<div class="container">
+    {% if facts %}
+        <div class="row justify-content-center">
+            {% for fact in facts %}
+                <div class="col-md-6 col-lg-4 mb-4 d-flex justify-content-center">
+                    <div class="card card-hover h-100 shadow-lg rounded-4" style="width: 100%;">
+                        <div class="card-body">
+                            <p class="card-text">{{ fact.fact }}</p>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <small class="text-muted">{{ fact.created_at }}</small>
+
+                            
+                            <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ fact.id }}">
+                                🗑 Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="modal fade" id="deleteModal{{ fact.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ fact.id }}" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title" id="deleteModalLabel{{ fact.id }}">Confirm Delete</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body">
+                        Are you sure you want to delete this cat fact?
+                        <br><br>
+                        <div class="p-3 bg-light rounded">
+                            "{{ fact.fact }}"
+                        </div>
+                      </div>
+                      <div class="modal-footer">
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <a href="{% url 'delete-fact' fact.id %}" class="btn btn-danger">Yes, delete it</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+            {% endfor %}
+        </div>
+
+        
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if facts.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ facts.previous_page_number }}">Previous</a></li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+
+                {% for num in facts.paginator.page_range %}
+                    {% if facts.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if facts.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ facts.next_page_number }}">Next</a></li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+    {% else %}
+        <div class="alert alert-info fs-5 text-center mt-4">
+            You haven't saved any cat facts yet. 🐾
+        </div>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
